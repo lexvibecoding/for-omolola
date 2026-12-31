@@ -12,7 +12,7 @@
 /* night sky, note centred below the headline */
 :root{color-scheme:dark;--sky:#0b0d2a;--ink:#fff6ee;--rose:#ff8fab;--gold:#ffd166}
 body{background:var(--sky);color:var(--ink);font-family:Nunito,system-ui,sans-serif;min-height:100vh;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+canvas{position:fixed;z-index:2;inset:0;width:100%;height:100%;pointer-events:none}
 main{position:relative;max-width:32rem;margin:0 auto;padding-block:48px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));text-align:center}
 h1{font:700 clamp(2.6rem,13vw,4.2rem)/1.05 "Playfair Display",Georgia,serif;margin:0;text-shadow:0 0 24px #ff8fab88}
 h1 span{display:block;color:var(--gold)}
@@ -28,10 +28,9 @@ small{display:block;margin-top:24px;opacity:.75;font-size:.9rem}
 @keyframes bob{50%{transform:translateY(-10px)}}
 main{animation:rise .8s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
-.balloon{position:fixed;bottom:-90px;width:44px;height:56px;border-radius:50%;opacity:.85;pointer-events:none;animation:float linear infinite}
+.balloon{position:fixed;z-index:3;bottom:-90px;width:52px;height:66px;border-radius:50%;opacity:.8;pointer-events:none;animation:float linear infinite}
 .balloon::after{content:"";position:absolute;top:100%;left:50%;width:1px;height:34px;background:#fff8}
 @keyframes float{to{transform:translateY(calc(-100vh - 200px))}}
-@media (prefers-reduced-motion:reduce){.env,main,.balloon{animation:none}.balloon{display:none}}
 </style>
 </head>
 <body>
@@ -53,14 +52,14 @@ const c=document.getElementById('c'),x=c.getContext('2d');let W,H,parts=[];
 function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
 size();addEventListener('resize',size);
 const colors=['#ff8fab','#ffd166','#8be9fd','#c3a6ff','#8cffb0','#ff7b54'];
-function burst(px,py){const col=colors[Math.random()*colors.length|0];for(let i=0;i<70;i++){const a=Math.PI*2*i/70,s=1+Math.random()*3.5;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}}
-function frame(){x.clearRect(0,0,W,H);parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy=p.vy*.98+.035;p.life-=.012;x.globalAlpha=Math.max(p.life,0);x.strokeStyle=p.col;x.lineWidth=2.5;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*3,p.y-p.vy*3);x.stroke()}x.globalAlpha=1;requestAnimationFrame(frame)}
+function burst(px,py){const col=colors[Math.random()*colors.length|0];for(let i=0;i<110;i++){const a=Math.PI*2*i/110,s=1.5+Math.random()*5;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}}
+function frame(){x.clearRect(0,0,W,H);parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy=p.vy*.98+.035;p.life-=.01;x.globalAlpha=Math.max(p.life,0);x.strokeStyle=p.col;x.lineWidth=4;x.shadowBlur=8;x.shadowColor=p.col;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*3,p.y-p.vy*3);x.stroke()}x.globalAlpha=1;requestAnimationFrame(frame)}
 function auto(){burst(W*(.15+Math.random()*.7),H*(.08+Math.random()*.4))}
 let opened=false;
 const env=document.getElementById('env');
 env.addEventListener('click',()=>{opened=true;env.hidden=true;document.querySelector('main').hidden=false;
-for(let i=0;i<14;i++){const b=document.createElement('div');b.className='balloon';b.setAttribute('aria-hidden','true');b.style.cssText=`left:${Math.random()*90}%;background:${colors[i%colors.length]};animation-duration:${6+Math.random()*5}s;animation-delay:${Math.random()*4}s`;document.body.appendChild(b)}
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){auto();setTimeout(auto,250);setTimeout(auto,500);setInterval(auto,900)}});
+for(let i=0;i<16;i++){const b=document.createElement('div');b.className='balloon';b.setAttribute('aria-hidden','true');b.style.cssText=`left:${(i%2?83:-3)+Math.random()*7}%;background:${colors[i%colors.length]};animation-duration:${6+Math.random()*5}s;animation-delay:${Math.random()*2-1}s`;document.body.appendChild(b)}
+for(let i=0;i<5;i++)setTimeout(auto,i*180);setInterval(()=>{auto();setTimeout(auto,200)},800)});
 addEventListener('pointerdown',e=>{if(opened)burst(e.clientX,e.clientY)});
 frame();
 </script>
