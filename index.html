@@ -16,7 +16,7 @@ canvas{position:fixed;z-index:2;inset:0;width:100%;height:100%;pointer-events:no
 main{position:relative;max-width:32rem;margin:0 auto;padding-block:48px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));text-align:center}
 h1{font:700 clamp(2.6rem,13vw,4.2rem)/1.05 "Playfair Display",Georgia,serif;margin:0;text-shadow:0 0 24px #ff8fab88}
 h1 span{display:block;color:var(--gold)}
-.note{margin:32px 0 0;padding:24px;border-radius:16px;background:#171a45e0;text-align:left;font-size:1.06rem;line-height:1.7}
+.note{margin:32px 0 0;padding:24px;border-radius:16px;background:#171a45;text-align:left;font-size:1.06rem;line-height:1.7}
 .note b{font:500 italic 1.4rem "Playfair Display",Georgia,serif;color:var(--rose)}
 .note p{margin:0 0 14px}.note p:last-child{margin:0;text-align:right;color:var(--rose)}
 small{display:block;margin-top:24px;opacity:.75;font-size:.9rem}
@@ -31,6 +31,7 @@ main{animation:rise .8s ease-out}
 .balloon{position:fixed;z-index:3;bottom:-90px;width:52px;height:66px;border-radius:50%;opacity:.8;pointer-events:none;animation:float linear infinite}
 .balloon::after{content:"";position:absolute;top:100%;left:50%;width:1px;height:34px;background:#fff8}
 @keyframes float{to{transform:translateY(calc(-100vh - 200px))}}
+.calm canvas,.calm .balloon{z-index:0}main{z-index:1}h1{text-shadow:0 2px 10px #0b0d2a,0 0 20px #0b0d2a}
 </style>
 </head>
 <body>
@@ -52,14 +53,14 @@ const c=document.getElementById('c'),x=c.getContext('2d');let W,H,parts=[];
 function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
 size();addEventListener('resize',size);
 const colors=['#ff8fab','#ffd166','#8be9fd','#c3a6ff','#8cffb0','#ff7b54'];
-function burst(px,py){const col=colors[Math.random()*colors.length|0];for(let i=0;i<110;i++){const a=Math.PI*2*i/110,s=1.5+Math.random()*5;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}}
+function burst(px,py){const col=colors[Math.random()*colors.length|0];for(let i=0;i<80;i++){const a=Math.PI*2*i/80,s=1.5+Math.random()*5;parts.push({x:px,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,col})}}
 function frame(){x.clearRect(0,0,W,H);parts=parts.filter(p=>p.life>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy=p.vy*.98+.035;p.life-=.01;x.globalAlpha=Math.max(p.life,0);x.strokeStyle=p.col;x.lineWidth=4;x.shadowBlur=8;x.shadowColor=p.col;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.vx*3,p.y-p.vy*3);x.stroke()}x.globalAlpha=1;requestAnimationFrame(frame)}
-function auto(){burst(W*(.15+Math.random()*.7),H*(.08+Math.random()*.4))}
+function auto(){burst(W*(.15+Math.random()*.7),H*(.05+Math.random()*(document.body.classList.contains('calm')?.18:.4)))}
 let opened=false;
 const env=document.getElementById('env');
 env.addEventListener('click',()=>{opened=true;env.hidden=true;document.querySelector('main').hidden=false;
 for(let i=0;i<16;i++){const b=document.createElement('div');b.className='balloon';b.setAttribute('aria-hidden','true');b.style.cssText=`left:${(i%2?83:-3)+Math.random()*7}%;background:${colors[i%colors.length]};animation-duration:${6+Math.random()*5}s;animation-delay:${Math.random()*2-1}s`;document.body.appendChild(b)}
-for(let i=0;i<5;i++)setTimeout(auto,i*180);setInterval(()=>{auto();setTimeout(auto,200)},800)});
+for(let i=0;i<4;i++)setTimeout(auto,i*350);const show=setInterval(auto,700);setTimeout(()=>{document.body.classList.add('calm');clearInterval(show);setInterval(auto,1400)},3000)});
 addEventListener('pointerdown',e=>{if(opened)burst(e.clientX,e.clientY)});
 frame();
 </script>
